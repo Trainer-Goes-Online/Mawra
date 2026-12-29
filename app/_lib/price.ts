@@ -39,3 +39,15 @@ export function getMrpPaise(): number {
 export function getMrpLabel(): string {
   return formatINR(getMrpPaise());
 }
+
+/** Whole-number discount off the struck-through price. 0 if there isn't one. */
+export function getDiscountPct(): number {
+  const mrp = getMrpPaise();
+  return Math.max(0, Math.floor(((mrp - getAmountPaise()) / mrp) * 100));
+}
+
+/** Rupees saved against the struck-through price, or "" if there's no saving. */
+export function getSavingsLabel(): string {
+  const saved = getMrpPaise() - getAmountPaise();
+  return saved > 0 ? formatINR(saved) : "";
+}

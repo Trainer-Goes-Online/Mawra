@@ -77,6 +77,24 @@ const FIELD_ORDER: FieldName[] = [
   "town",
 ];
 
+// What the call covers, condensed from the landing page's "what you'll walk
+// away with" section.
+const INCLUDED: [string, string][] = [
+  ["Your 1:1 call with Mawra", "A private diagnostic call, focused entirely on you."],
+  ["Your weight loss history", "What you've tried, what worked, and why the results didn't last."],
+  ["Your transformation roadmap", "What needs to change in your food, training, habits and mindset."],
+  ["An honest fit check", "If the programme isn't right for you, Mawra will tell you."],
+];
+
+const PAY_METHODS: [string, string][] = [
+  ["visa", "Visa"],
+  ["mastercard", "Mastercard"],
+  ["rupay", "RuPay"],
+  ["upi", "UPI"],
+  ["amex", "American Express"],
+  ["netbanking", "Net Banking"],
+];
+
 type Errors = Partial<Record<FieldName, string>>;
 type Touched = Partial<Record<FieldName, boolean>>;
 
@@ -105,9 +123,13 @@ function ErrorText({ id, children }: { id: string; children: string }) {
 export default function CheckoutClient({
   priceLabel = "₹97",
   mrpLabel = "₹999",
+  discountPct = 0,
+  savingsLabel = "",
 }: {
   priceLabel?: string;
   mrpLabel?: string;
+  discountPct?: number;
+  savingsLabel?: string;
 }) {
   const [form, setForm] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Errors>({});
@@ -120,12 +142,24 @@ export default function CheckoutClient({
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState(false);
 
-  // Order-summary accordion — open by default on every breakpoint; the user can
-  // collapse it from the "Tap for more details" row.
-  const [summaryOpen, setSummaryOpen] = useState(true);
+  // "What's included" accordion. Mobile only: CSS keeps the list open on desktop.
+  const [includedOpen, setIncludedOpen] = useState(false);
+
+  // Hides the sticky mobile bar while the in-card pay button is on screen.
+  const payBtnRef = useRef<HTMLButtonElement>(null);
+  const [payBtnVisible, setPayBtnVisible] = useState(false);
+  useEffect(() => {
+    const el = payBtnRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([entry]) =>
+      setPayBtnVisible(entry.isIntersecting)
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Shown between "payment captured" and "calendar opens". This is the visual
-  // promise made by the 10-second notice above the form: the tab must stay open
+  // promise made by the 10-second note above the pay button: the tab must stay open
   // while the signature is verified and the webhook fires.
   const [redirecting, setRedirecting] = useState(false);
 
@@ -396,9 +430,14 @@ export default function CheckoutClient({
     }
   }
 
-  const payLabel = submitting
-    ? "Processing…"
-    : `Pay ${priceLabel} and Book My Call`;
+  const payText = submitting ? (
+    "Processing…"
+  ) : (
+    <span>
+      Pay <s className="pay-strike">{mrpLabel}</s> {priceLabel} &amp; Pick My
+      Slot
+    </span>
+  );
 
   const payArrow = (
     <span className="ar" aria-hidden="true">
@@ -417,156 +456,118 @@ export default function CheckoutClient({
     </span>
   );
 
+  const includedTitle = (
+    <span>
+      What&apos;s included in your <s>{mrpLabel}</s> {priceLabel} call
+    </span>
+  );
+
   return (
     <>
       <div className="checkout-grid">
         {/* ======================================================
-            ORDER SUMMARY — right column on desktop, first on mobile
+            COACH → WHAT'S INCLUDED → TOTAL
+            Right column on desktop, first on mobile.
             ====================================================== */}
         <aside className="col-side">
-          <section className="checkout-card order-card">
-            <h2 className="card-h2">Order Summary</h2>
-
-            <button
-              type="button"
-              className="order-acc-toggle"
-              aria-expanded={summaryOpen}
-              aria-controls="order-acc-body"
-              data-open={summaryOpen ? "true" : "false"}
-              onClick={() => setSummaryOpen((o) => !o)}
-            >
-              <span className="order-acc-label">
-                {summaryOpen ? "Tap to hide details" : "Tap for more details"}
-              </span>
-              <svg
-                className="order-acc-chev"
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-
-            <div
-              id="order-acc-body"
-              className="order-acc-body"
-              data-open={summaryOpen ? "true" : "false"}
-            >
-              <div className="order-acc-inner">
-                <div className="order-detail-panel">
-                  <p className="order-detail-eyebrow">
-                    1:1 Diagnostic Call with Mawra Ishaque · Personalised
-                    Consultation
-                  </p>
-                  <ul className="order-benefits">
-                    <li>
-                      <span className="ob-tick" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="m5 12 5 5L20 7" />
-                        </svg>
-                      </span>
-                      Personalised Diagnosis &amp; Transformation Roadmap
-                    </li>
-                    <li>
-                      <span className="ob-tick" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="m5 12 5 5L20 7" />
-                        </svg>
-                      </span>
-                      Honest fit check — I&apos;ll tell you if the Identity
-                      Transformation Programme isn&apos;t the right fit for you
-                    </li>
-                    <li>
-                      <span className="ob-tick" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="m5 12 5 5L20 7" />
-                        </svg>
-                      </span>
-                      Structured programme walk-through and your personalised
-                      path forward
-                    </li>
-                  </ul>
-                  <p className="order-detail-foot">
-                    Limited Slots · Secure Checkout
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* --- Pricing --- */}
-            <div className="order-price-row">
-              <span className="strike">{mrpLabel}</span>
-              <span className="now">{priceLabel}</span>
-            </div>
-
-            <div className="order-total">
-              <span className="lbl">Total Due Today</span>
-              <span className="amt">{priceLabel}</span>
-            </div>
-
-            {/* --- Accepted payment methods --- */}
-            <div className="pay-methods" aria-label="Accepted payment methods">
-              <span className="pay-methods-label">Accepted Payment Methods</span>
-              <ul className="pay-methods-list">
-                <li className="pm">
-                  <img src="/assets/payment/upi.svg" alt="UPI" loading="lazy" />
-                </li>
-                <li className="pm">
-                  <img src="/assets/payment/visa.svg" alt="Visa" loading="lazy" />
-                </li>
-                <li className="pm">
-                  <img src="/assets/payment/mastercard.svg" alt="Mastercard" loading="lazy" />
-                </li>
-                <li className="pm">
-                  <img src="/assets/payment/rupay.svg" alt="RuPay" loading="lazy" />
-                </li>
-                <li className="pm">
-                  <img src="/assets/payment/amex.svg" alt="American Express" loading="lazy" />
-                </li>
-                <li className="pm">
-                  <img src="/assets/payment/netbanking.svg" alt="Net Banking" loading="lazy" />
-                </li>
-              </ul>
+          <section className="who-card" aria-labelledby="who-name">
+            <img
+              className="who-photo"
+              src="/assets/mawra-checkout.webp"
+              width={426}
+              height={774}
+              alt="Mawra Maqbool Ishaque"
+            />
+            <div className="who-body">
+              <span className="who-eyebrow">Your call is with</span>
+              <h1 className="who-name" id="who-name">
+                Mawra Maqbool Ishaque
+              </h1>
+              <p className="who-role">Transformation Coach · TEDx Speaker</p>
+              <p className="who-cred">
+                After losing <strong>60+ kg</strong> and keeping it off, Mawra
+                has helped <strong>500+ women</strong> transform physically,
+                emotionally and mentally, with support for{" "}
+                <strong>PCOS</strong>, <strong>thyroid</strong> and{" "}
+                <strong>insulin resistance</strong>.
+              </p>
             </div>
           </section>
+
+          <section className="inc-card">
+            {/* Desktop: plain heading, list always visible.
+                Mobile: accordion, collapsed so the form stays near the top. */}
+            <h2 className="inc-head inc-head-static">{includedTitle}</h2>
+            <h2 className="inc-head-mobile">
+              <button
+                type="button"
+                className="inc-head"
+                aria-expanded={includedOpen}
+                aria-controls="inc-body"
+                onClick={() => setIncludedOpen((o) => !o)}
+              >
+                {includedTitle}
+                <svg
+                  className="inc-chev"
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </h2>
+            <div
+              id="inc-body"
+              className="inc-body"
+              data-open={includedOpen ? "true" : "false"}
+            >
+              <ol className="inc-list">
+                {INCLUDED.map(([title, body], i) => (
+                  <li key={title}>
+                    <span className="inc-num" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3>{title}</h3>
+                      <p>{body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+
+          <div className="total-block">
+            <div className="total-card">
+              <span className="total-lbl">Total</span>
+              <span className="total-price">
+                <s>{mrpLabel}</s>
+                {discountPct > 0 && (
+                  <span className="off-pill">{discountPct}% off</span>
+                )}
+                <span className="total-amt">{priceLabel}</span>
+              </span>
+            </div>
+            {savingsLabel && (
+              <p className="total-save">You save {savingsLabel} on this call</p>
+            )}
+          </div>
         </aside>
 
         {/* ======================================================
-            YOUR DETAILS → fine text → checkbox → pay button
+            YOUR DETAILS → consent → pay → trust → legal → methods
             ====================================================== */}
         <div className="col-main">
           <section className="checkout-card details-card">
-            <h2 className="card-h2">Your Details</h2>
-            <p className="card-sub">
-              We&apos;ll send your call link to these details.
-            </p>
-
-            {/* The 10-second notice — the most important copy on the page. */}
-            <div className="wait-notice" role="note">
-              <span className="wn-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" />
-                </svg>
-              </span>
-              <p>
-                <strong>
-                  Important – please don&apos;t close this page after paying.
-                </strong>{" "}
-                The moment your payment succeeds, please wait up to{" "}
-                <strong>10 seconds</strong> without closing or refreshing this
-                tab. You&apos;ll then be automatically taken to the calendar to
-                select your preferred date and time and book your call. Leaving
-                early may stop your booking from being completed.
-              </p>
-            </div>
+            <h2 className="details-title">Your Details</h2>
+            <p className="card-sub">Your booking confirmation is sent here.</p>
 
             <form
               ref={formRef}
@@ -701,29 +702,35 @@ export default function CheckoutClient({
                 </div>
               </div>
 
-              <ul className="trust-mini-row" aria-label="Security badges">
-                <li>
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="4" y="10" width="16" height="11" rx="2" />
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                  </svg>
-                  256-bit SSL
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="m8.5 12 2.5 2.5 4.5-5" />
-                  </svg>
-                  PCI Compliant
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="m8.5 12 2.5 2.5 4.5-5" />
-                  </svg>
-                  Razorpay Verified
-                </li>
-              </ul>
+              <div
+                id="consent-box"
+                className="consent-box"
+                data-error={consentError && !consent ? "true" : "false"}
+              >
+                <label className="consent-label">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => {
+                      setConsent(e.target.checked);
+                      if (e.target.checked) setConsentError(false);
+                    }}
+                    aria-describedby={
+                      consentError && !consent ? "consent-error" : undefined
+                    }
+                  />
+                  <span>
+                    I understand that after payment, I&apos;ll wait up to{" "}
+                    <strong>10 seconds</strong> for the booking page to open,
+                    then select my preferred date and time to book my call.
+                  </span>
+                </label>
+                {consentError && !consent && (
+                  <p id="consent-error" className="consent-error" role="alert">
+                    Please tick this box to continue.
+                  </p>
+                )}
+              </div>
 
               {error && (
                 <div className="checkout-error" role="alert">
@@ -734,80 +741,85 @@ export default function CheckoutClient({
                   <span>{error}</span>
                 </div>
               )}
-            </form>
-          </section>
 
-          <p className="checkout-finetext">
-            By completing this booking you agree to our{" "}
-            <a href="/terms" className="finetext-link">Terms</a>,{" "}
-            <a href="/privacy" className="finetext-link">Privacy Policy</a> &amp;{" "}
-            <a href="/refund" className="finetext-link">Refund Policy</a>.
-            <br />
-            We never share your details. Your call slot is confirmed only after
-            payment.
-          </p>
-
-          <div
-            id="consent-box"
-            className="consent-box"
-            data-error={consentError && !consent ? "true" : "false"}
-          >
-            <label className="consent-label">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => {
-                  setConsent(e.target.checked);
-                  if (e.target.checked) setConsentError(false);
-                }}
-                aria-describedby={
-                  consentError && !consent ? "consent-error" : undefined
-                }
-              />
-              <span>
-                I understand that after payment, I&apos;ll wait up to{" "}
-                <strong>10 seconds</strong> for the booking page to open, then
-                select my preferred date and time to book my call.
-              </span>
-            </label>
-            {consentError && !consent && (
-              <p id="consent-error" className="consent-error" role="alert">
-                Please tick this box to continue.
+              <p className="stay-note">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+                <span>
+                  After paying, stay on this page. Your calendar opens within 10
+                  seconds.
+                </span>
               </p>
-            )}
-          </div>
 
-          {/* Desktop pay button — on mobile the sticky bar below carries it. */}
-          <button
-            type="button"
-            className="pay-btn pay-btn-inline"
-            onClick={() => onPay()}
-            disabled={submitting}
-          >
-            {payLabel}
-            {!submitting && payArrow}
-          </button>
+              <button
+                ref={payBtnRef}
+                type="submit"
+                className="pay-btn"
+                disabled={submitting}
+              >
+                {payText}
+                {!submitting && payArrow}
+              </button>
+            </form>
+
+            <ul className="pay-trust">
+              <li>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="4" y="10" width="16" height="11" rx="2" />
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                </svg>
+                Secure Razorpay checkout
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="M3 10h18" />
+                </svg>
+                UPI, cards, netbanking
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m5 12 5 5L20 7" />
+                </svg>
+                One-time booking fee
+              </li>
+            </ul>
+
+            <p className="checkout-finetext">
+              By completing this booking you agree to our{" "}
+              <a href="/terms" className="finetext-link">Terms</a>,{" "}
+              <a href="/privacy" className="finetext-link">Privacy Policy</a> &amp;{" "}
+              <a href="/refund" className="finetext-link">Refund Policy</a>. We
+              never share your details. Your call slot is confirmed only after
+              payment.
+            </p>
+
+            <div className="pay-methods">
+              <span className="pay-methods-label">100% secure and safe payments</span>
+              <ul className="pay-methods-list" aria-label="Accepted payment methods">
+                {PAY_METHODS.map(([file, alt]) => (
+                  <li className="pm" key={file}>
+                    <img src={`/assets/payment/${file}.svg`} alt={alt} loading="lazy" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* ==========================================================
-          STICKY MOBILE PAY BAR
-          ========================================================== */}
-      <div className="pay-bar" role="region" aria-label="Payment">
-        <div className="pay-bar-total">
-          <span className="pbt-label">Total Due Today</span>
-          <span className="pbt-amt">
-            <span className="pbt-strike">{mrpLabel}</span>
-            {priceLabel}
-          </span>
-        </div>
+      {/* Sticky mobile pay bar. Steps aside while the in-card button is on
+          screen so there are never two identical buttons in view. */}
+      <div className="pay-bar" data-hidden={payBtnVisible ? "true" : "false"}>
         <button
           type="button"
-          className="pay-btn pay-btn-sticky"
+          className="pay-btn"
           onClick={() => onPay()}
           disabled={submitting}
         >
-          {submitting ? "Processing…" : `Pay ${priceLabel} and Book My Call`}
+          {payText}
           {!submitting && payArrow}
         </button>
       </div>

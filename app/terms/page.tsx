@@ -1,27 +1,37 @@
 import type { Metadata } from "next";
 import LegalShell from "../_components/LegalShell";
+import { getPriceLabel } from "../_lib/price";
 
 export const metadata: Metadata = {
   title: "Terms of Service · Coach Mawra",
   description:
-    "The terms that apply when you book a free assessment call or use services from Coach Mawra.",
+    "The terms that apply when you book a 1:1 diagnostic call or use services from Coach Mawra.",
 };
 
 export default function TermsPage() {
+  const price = getPriceLabel();
+
   return (
-    <LegalShell title="Terms of Service" updated="June 2026" current="terms">
+    <LegalShell title="Terms of Service" updated="December 2026" current="terms">
       <p className="legal-intro">
         These terms set out the agreement between you and Coach Mawra
         (&ldquo;we,&rdquo; &ldquo;us,&rdquo; &ldquo;our&rdquo;) when you use this
-        website or book a free assessment call. By using the site you agree to them.
+        website or book a 1:1 diagnostic call. By using the site you agree to them.
       </p>
 
       <section className="legal-section">
-        <h2><span className="legal-num">01</span> The free assessment call</h2>
+        <h2><span className="legal-num">01</span> The 1:1 diagnostic call</h2>
         <p>
-          The assessment call is a free, no-obligation conversation to understand
-          your situation and whether Mawra&apos;s coaching is the right fit. It is
-          not a paid service and creates no ongoing commitment.
+          The 1:1 diagnostic call is a paid conversation to understand your
+          situation and whether Mawra&apos;s coaching is the right fit. A one-time
+          booking fee of {price} is payable through Razorpay when you book, and
+          your slot is confirmed only after payment.
+        </p>
+        <p>
+          The fee covers the call only. It is not a payment for the Identity
+          Transformation Programme, and it creates no obligation on either side
+          to continue beyond the call. Rescheduling, cancellations and refunds
+          are covered by our <a href="/refund">Refund Policy</a>.
         </p>
       </section>
 

@@ -18,18 +18,15 @@ export default function ThankYouPage() {
   return (
     <>
       <MamReapply />
-      <link rel="stylesheet" href="/confirmation-step.css?v=2" />
+      <link rel="stylesheet" href="/confirmation-step.css?v=3" />
       <main>
-        <section
-          className="sec-band-night cstep-host"
-          style={{ paddingTop: 40, paddingBottom: 40 }}
-        >
-          <div className="wrap narrow">
-            {/* Confirmation hero — WhatsApp bridge */}
-            <ConfirmationStep sessionName={SESSION_NAME} />
+        {/* Confirmation hero — WhatsApp bridge, in its own full-width band */}
+        <ConfirmationStep sessionName={SESSION_NAME} />
 
+        <section className="sec-band-paper-2 cstep-host">
+          <div className="wrap narrow">
             {/* What happens next */}
-            <div className="sec-head reveal" style={{ marginTop: 48 }}>
+            <div className="sec-head reveal">
               <span className="sec-label">Next Steps</span>
               <h2 className="sec-h2" style={{ fontSize: "clamp(24px, 3.4vw, 34px)" }}>What Happens <span className="accent">Next.</span></h2>
             </div>

@@ -10,6 +10,6 @@ export default function Image() {
     eyebrow: "You're All Set",
     title: "Booking Confirmed",
     accent: "Confirmed",
-    subtitle: "Your free assessment call with Coach Mawra is locked in",
+    subtitle: "Your assessment call with Coach Mawra is locked in",
   });
 }
