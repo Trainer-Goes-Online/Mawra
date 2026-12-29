@@ -476,12 +476,12 @@ export default function CheckoutClient({
               src="/assets/mawra-checkout.webp"
               width={426}
               height={774}
-              alt="Mawra Maqbool Ishaque"
+              alt="Mawra Ishaque"
             />
             <div className="who-body">
               <span className="who-eyebrow">Your call is with</span>
               <h1 className="who-name" id="who-name">
-                Mawra Maqbool Ishaque
+                Mawra Ishaque
               </h1>
               <p className="who-role">Transformation Coach · TEDx Speaker</p>
               <p className="who-cred">
