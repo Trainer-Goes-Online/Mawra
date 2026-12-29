@@ -473,9 +473,9 @@ export default function CheckoutClient({
           <section className="who-card" aria-labelledby="who-name">
             <img
               className="who-photo"
-              src="/assets/mawra-checkout.webp"
-              width={426}
-              height={774}
+              src="/assets/mawra-checkout-red.webp"
+              width={520}
+              height={945}
               alt="Mawra Ishaque"
             />
             <div className="who-body">
