@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import CheckoutClient from "./CheckoutClient";
-import { getPriceLabel, getMrpLabel } from "../_lib/price";
+import {
+  getPriceLabel,
+  getMrpLabel,
+  getDiscountPct,
+  getSavingsLabel,
+} from "../_lib/price";
+import { BRAND_NAME, WHATSAPP_NUMBER, whatsappUrl } from "../_lib/contact";
 
 export function generateMetadata(): Metadata {
   const price = getPriceLabel();
@@ -11,59 +17,74 @@ export function generateMetadata(): Metadata {
   };
 }
 
+const SUPPORT_EMAIL = "hello@coachmawra.com";
+
 export default function CheckoutPage() {
   const price = getPriceLabel();
   const mrp = getMrpLabel();
+  const discountPct = getDiscountPct();
 
   return (
     <>
-      <link rel="stylesheet" href="/checkout.css?v=6" />
+      <link rel="stylesheet" href="/checkout.css?v=8" />
 
-      {/* Top secure-checkout strip */}
-      <header className="secure-bar">
-        <span className="secure-item">
-          <span className="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="4" y="10" width="16" height="11" rx="2" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-            </svg>
-          </span>
-          Secure Checkout
+      <div className="offer-strip">
+        <span>
+          1:1 Diagnostic Call<span className="opt"> with Mawra</span>
         </span>
-        <span className="sep" aria-hidden="true">·</span>
-        <span className="secure-item">
-          <span className="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3 4 6v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V6l-8-3Z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          </span>
-          256-bit SSL
+        <span className="offer-price">
+          <s>{mrp}</s>
+          <b>{price}</b>
+          {discountPct > 0 && <span className="off-pill">{discountPct}% off</span>}
         </span>
-        <span className="sep" aria-hidden="true">·</span>
-        <span className="secure-item">
-          <span className="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-          </span>
-          Limited Slots
-        </span>
-      </header>
+      </div>
 
       <main className="checkout-page">
         <div className="checkout-wrap">
-          {/* Everything below — Order Summary → Pricing → Payment Methods →
-              Your Details → Checkbox → Pay Button — lives in the client
-              component so the price, the consent checkbox and the pay button
-              share one piece of state. */}
+          <ol className="co-steps" aria-label="Booking steps">
+            <li aria-current="step">
+              <span className="n">1</span>Confirm your call
+            </li>
+            <li>
+              <span className="n">2</span>Pick your time
+            </li>
+            <li>
+              <span className="n">3</span>Call booked
+            </li>
+          </ol>
+
           <CheckoutClient
             priceLabel={price}
             mrpLabel={mrp}
+            discountPct={discountPct}
+            savingsLabel={getSavingsLabel()}
           />
+
+          <p className="co-back">
+            <a href="/">Back to the page</a>
+          </p>
         </div>
       </main>
+
+      <footer className="co-footer">
+        <p className="cf-name">{BRAND_NAME}</p>
+        <p className="cf-contact">
+          <a href={whatsappUrl("Hi! I have a question about booking my call.")}>
+            WhatsApp +{WHATSAPP_NUMBER}
+          </a>
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+        </p>
+        <nav className="cf-links" aria-label="Legal">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms &amp; Conditions</a>
+          <a href="/refund">Refund Policy</a>
+        </nav>
+        <p className="cf-small">
+          Coaching is for educational purposes and is not medical advice.
+          Individual results vary.
+        </p>
+        <p className="cf-small">© 2026 {BRAND_NAME}. All rights reserved.</p>
+      </footer>
     </>
   );
 }

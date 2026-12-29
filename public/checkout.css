@@ -2,9 +2,9 @@
 
 /* ============================================================
    MAWRA ISHAQUE — CHECKOUT
-   Layout follows the spec scroll order:
-     Order Summary → Pricing → Payment Methods → Your Details
-     → Checkbox → Pay Button
+   Desktop: details form left; coach, inclusions and total right.
+   Mobile:  coach → inclusions (accordion) → details form, with a
+            sticky pay bar.
    Palette inherits the site brand (red). To rebrand the whole
    page, change --co-brand* below — nothing else is hard-coded.
    ============================================================ */
@@ -30,42 +30,10 @@
                0 8px 24px -14px rgba(20, 20, 15, 0.18);
 }
 
-/* === Top secure-checkout strip ============================== */
-.secure-bar {
-  position: relative;
-  z-index: 12;
-  background: var(--co-brand);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-  padding: 10px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #ffffff;
-  flex-wrap: wrap;
-}
-.secure-bar .secure-item { display: inline-flex; align-items: center; gap: 8px; }
-.secure-bar .secure-item .ico {
-  display: inline-flex;
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  color: #ffffff;
-}
-.secure-bar .sep { color: rgba(255, 255, 255, 0.55); }
-
-@media (max-width: 600px) {
-  .secure-bar { gap: 10px; font-size: 9px; letter-spacing: 0.14em; padding: 9px 14px; }
-  .secure-bar .secure-item .ico { width: 18px; height: 18px; }
-  .secure-bar .sep { display: none; }
-}
+/* funnel.css sets overflow-x: hidden on html AND body, which turns body into its
+   own scroll container and stops position: sticky working. "clip" still cuts
+   off sideways overflow without doing that. */
+html body { overflow-x: clip; }
 
 /* === Page container ========================================= */
 .checkout-page {
@@ -83,7 +51,7 @@
 }
 
 /* === Layout ==================================================
-   Mobile: one column, Order Summary first (spec scroll order).
+   Mobile: one column, coach and inclusions first.
    Desktop: two columns, form left + sticky summary right.
    ============================================================ */
 .checkout-grid {
@@ -108,11 +76,7 @@
     gap: 28px;
   }
   .col-main { order: 1; }
-  .col-side {
-    order: 2;
-    position: sticky;
-    top: 24px;
-  }
+  .col-side { order: 2; position: sticky; top: 24px; }
 }
 
 /* === Card shell ============================================= */
@@ -122,15 +86,6 @@
   border-radius: var(--co-radius);
   box-shadow: var(--co-shadow);
   padding: 26px 24px;
-}
-.card-h2 {
-  font-family: "Poppins", sans-serif;
-  font-weight: 700;
-  font-size: clamp(22px, 4.4vw, 27px);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  color: var(--co-ink);
-  margin: 0;
 }
 .card-sub {
   font-size: 14.5px;
@@ -145,225 +100,334 @@
 }
 
 /* ============================================================
-   1 · ORDER SUMMARY
+   OFFER STRIP + STEPS
    ============================================================ */
-
-/* --- "Tap for more details" accordion toggle --- */
-.order-acc-toggle {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  margin-top: 10px;
-  padding: 0;
-  background: none;
-  border: 0;
+.offer-strip {
   display: flex;
   align-items: center;
-  gap: 7px;
-  cursor: pointer;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--co-brand-deep);
+  color: #ffffff;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.offer-price { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+.offer-price s { opacity: 0.8; }
+.offer-price b { font-family: "Poppins", sans-serif; font-weight: 700; font-size: 17px; }
+.off-pill {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--co-brand);
+  color: #ffffff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.offer-strip .off-pill { background: #ffffff; color: var(--co-brand-deep); }
+
+.co-steps {
+  list-style: none;
+  margin: 0 auto 38px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+}
+.co-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--co-ink-mute);
-  transition: color 0.18s ease;
 }
-.order-acc-toggle:hover { color: var(--co-brand); }
-.order-acc-toggle:focus-visible {
-  outline: 2px solid var(--co-brand);
-  outline-offset: 4px;
-  border-radius: 4px;
+.co-steps li + li::before {
+  content: "";
+  width: 56px;
+  height: 1px;
+  margin: 0 4px 0 12px;
+  background: #d3cfc5;
 }
-.order-acc-chev {
-  transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
-  transform: rotate(180deg); /* points up when collapsed, per the spec's "∧" */
-}
-.order-acc-toggle[data-open="true"] .order-acc-chev { transform: rotate(0deg); }
-
-/* --- Collapsible body --- */
-.order-acc-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.order-acc-body[data-open="true"] { grid-template-rows: 1fr; }
-.order-acc-inner { overflow: hidden; }
-
-/* --- Tinted detail panel --- */
-.order-detail-panel {
-  margin-top: 16px;
-  padding: 18px 18px 16px;
-  background: var(--co-brand-tint);
-  border: 1px solid var(--co-brand-line);
-  border-radius: var(--co-radius-sm);
-}
-.order-detail-eyebrow,
-.order-detail-foot {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--co-brand-darker);
-  margin: 0;
-  line-height: 1.6;
-}
-.order-detail-foot {
-  margin-top: 14px;
-  color: var(--co-ink-mute);
-  font-weight: 500;
-}
-
-.order-benefits {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-.order-benefits li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--co-ink-soft);
-}
-.ob-tick {
-  flex: 0 0 auto;
-  margin-top: 2px;
-  width: 18px; height: 18px;
-  border-radius: 50%;
+.co-steps .n {
   display: inline-grid;
   place-items: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1px solid #d3cfc5;
+  letter-spacing: 0;
+}
+.co-steps [aria-current] { color: var(--co-ink); }
+.co-steps [aria-current] .n {
   background: var(--co-brand);
+  border-color: var(--co-brand);
   color: #ffffff;
 }
 
-/* --- Pricing --- */
-.order-price-row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 22px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--co-rule-soft);
+/* ============================================================
+   1 · COACH CARD
+   ============================================================ */
+.who-card {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 15px;
+  padding: 14px;
+  background: var(--co-paper);
+  border: 1px solid var(--co-rule);
+  border-radius: var(--co-radius);
+  box-shadow: var(--co-shadow);
 }
-.order-price-row .strike {
-  font-size: 17px;
+/* The photo is a transparent cut-out, so the backdrop is ours. It fills the
+   height of the text beside it, whatever that comes to. */
+.who-photo {
+  width: 100%;
+  height: 0;
+  min-height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: var(--co-radius-sm);
+  background: linear-gradient(180deg, #fbf3f1 0%, #f0d3ce 100%);
+  display: block;
+}
+.who-body { min-width: 0; padding: 2px 0; }
+.who-eyebrow,
+.who-role {
+  display: block;
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--co-ink-mute);
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
 }
-.order-price-row .now {
+.who-name {
+  margin: 3px 0 5px;
   font-family: "Poppins", sans-serif;
-  font-weight: 800;
-  font-size: clamp(30px, 6.6vw, 38px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--co-brand);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--co-ink);
 }
+.who-role { color: var(--co-brand-deep); font-weight: 600; letter-spacing: 0.03em; }
+.who-cred {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--co-ink-soft);
+}
+.who-cred strong { color: var(--co-ink); font-weight: 700; }
 
-.order-total {
+/* ============================================================
+   2 · WHAT'S INCLUDED
+   ============================================================ */
+.inc-card {
+  margin-top: 15px;
+  padding: 0; /* funnel.css pads every <section> */
+  background: var(--co-paper);
+  border: 1px solid var(--co-rule);
+  border-radius: var(--co-radius);
+  box-shadow: var(--co-shadow);
+}
+.inc-head {
+  width: 100%;
+  margin: 0;
+  padding: 15px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 17px 0 0;
+  gap: 10px;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--co-ink);
 }
-.order-total .lbl {
+.inc-head s { font-weight: 500; color: var(--co-ink-mute); }
+button.inc-head { cursor: pointer; border-radius: var(--co-radius); }
+button.inc-head:focus-visible { outline: 2px solid var(--co-brand); outline-offset: 2px; }
+.inc-head-mobile { display: none; margin: 0; }
+.inc-chev { flex: 0 0 auto; color: var(--co-brand); transition: transform 0.2s ease; }
+[aria-expanded="true"] .inc-chev { transform: rotate(180deg); }
+.inc-body { border-top: 1px solid var(--co-rule); }
+.inc-list { list-style: none; margin: 0; padding: 0 16px; }
+.inc-list li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 9px;
+  padding: 12px 0;
+}
+.inc-list li + li { border-top: 1px solid var(--co-rule); }
+.inc-num {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--co-brand);
+}
+.inc-list h3 {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--co-ink);
+}
+.inc-list p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--co-ink-soft); }
+
+/* ============================================================
+   3 · TOTAL
+   ============================================================ */
+.total-block { margin-top: 22px; }
+.total-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fdf0ef;
+  border: 1px solid var(--co-brand);
+  border-radius: var(--co-radius-sm);
+}
+.total-lbl {
   font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--co-ink-soft);
 }
-.order-total .amt {
+.total-price { display: inline-flex; align-items: center; gap: 9px; }
+.total-price s { font-size: 16px; color: var(--co-ink-soft); }
+.total-amt {
   font-family: "Poppins", sans-serif;
   font-weight: 800;
-  font-size: clamp(24px, 5vw, 30px);
+  font-size: 34px;
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--co-brand);
 }
+.total-save {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--co-brand-deep);
+}
+
+@media (max-width: 900px) {
+  .co-steps { margin-bottom: 24px; }
+  .inc-head-static { display: none; }
+  .inc-head-mobile { display: block; }
+  .inc-body[data-open="false"] { display: none; }
+  /* The price already sits in the strip, the accordion and the pay button. */
+  .total-block { display: none; }
+}
+@media (max-width: 600px) {
+  .offer-strip { gap: 12px; font-size: 13.5px; padding: 9px 12px; }
+  .offer-strip .opt { display: none; }
+  .co-steps { justify-content: space-between; max-width: 380px; }
+  .co-steps li {
+    position: relative;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+  .co-steps li + li::before {
+    position: absolute;
+    top: 11px;
+    left: -12px;
+    width: 24px;
+    margin: 0;
+  }
+  .who-card { grid-template-columns: 98px minmax(0, 1fr); gap: 13px; padding: 12px; }
+  .who-name { font-size: 19px; }
+  .who-cred { font-size: 13px; }
+}
 
 /* --- Accepted payment methods --- */
-.pay-methods { margin-top: 24px; }
+.pay-methods {
+  margin-top: 24px;
+  padding: 16px 14px;
+  border: 1px solid var(--co-rule);
+  border-radius: var(--co-radius-sm);
+}
 .pay-methods-label {
   display: block;
+  margin-bottom: 12px;
   text-align: center;
   font-family: "JetBrains Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--co-ink-mute);
-  margin-bottom: 12px;
 }
 .pay-methods-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
 .pay-methods-list .pm {
   display: grid;
   place-items: center;
-  height: 46px;
-  padding: 8px 10px;
-  background: var(--co-paper);
+  width: 66px;
+  height: 34px;
+  padding: 6px 8px;
   border: 1px solid var(--co-rule);
-  border-radius: var(--co-radius-sm);
+  border-radius: 8px;
 }
 .pay-methods-list .pm img {
-  max-height: 22px;
   max-width: 100%;
-  width: auto;
+  max-height: 20px;
   object-fit: contain;
   display: block;
 }
-
-@media (max-width: 400px) {
-  .pay-methods-list { grid-template-columns: repeat(2, 1fr); }
+/* Three per row on phones, so six methods never leave an orphan. */
+@media (max-width: 520px) {
+  .pay-methods-list { max-width: 214px; margin: 0 auto; }
 }
 
 /* ============================================================
-   2 · YOUR DETAILS
+   4 · YOUR DETAILS
    ============================================================ */
 
-/* --- The 10-second notice --- */
-.wait-notice {
+.details-title {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 11px;
-  margin-top: 18px;
-  padding: 15px 16px;
-  background: var(--co-brand-tint);
-  border-left: 3px solid var(--co-brand);
-  border-radius: var(--co-radius-sm);
-}
-.wait-notice .wn-ico {
-  flex: 0 0 auto;
-  margin-top: 1px;
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  display: inline-grid;
-  place-items: center;
-  background: rgba(220, 38, 38, 0.12);
-  color: var(--co-brand-deep);
-}
-.wait-notice p {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.58;
-  color: var(--co-ink-soft);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--co-ink);
 }
-.wait-notice strong { color: var(--co-brand-darker); font-weight: 700; }
+.details-title::before { content: ""; width: 24px; height: 2px; background: var(--co-brand); }
 
 /* --- Form --- */
 .checkout-form { margin-top: 22px; }
@@ -388,6 +452,7 @@
   color: var(--co-ink-soft);
 }
 .field label .req { color: var(--co-brand); }
+.field label > .req { margin-right: auto; }
 .field-hint {
   font-family: "DM Sans", sans-serif;
   font-size: 11.5px;
@@ -451,6 +516,11 @@
 @media (max-width: 520px) {
   .form-grid { grid-template-columns: 1fr; gap: 15px; }
   .field label { flex-wrap: wrap; }
+  /* 16px stops iOS Safari zooming in when a field is focused. */
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"],
+  .cs-search input { font-size: 16px; }
 }
 
 /* ============================================================
@@ -610,30 +680,37 @@
 }
 .cs-list::-webkit-scrollbar-thumb:hover { background: var(--co-brand-line); }
 
-/* --- Trust badges row --- */
-.trust-mini-row {
+/* --- "Stay on this page" line above the pay button --- */
+.stay-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  margin: 20px 0 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--co-ink-soft);
+}
+.stay-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--co-brand); }
+
+/* --- Reassurance row under the pay button --- */
+.pay-trust {
   list-style: none;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px 14px;
 }
-.trust-mini-row li {
+.pay-trust li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 1px solid var(--co-rule);
-  border-radius: 999px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  gap: 5px;
+  font-size: 12.5px;
   color: var(--co-ink-soft);
 }
-.trust-mini-row li svg { color: var(--co-brand); flex: 0 0 auto; }
+.pay-trust svg { flex: 0 0 auto; color: var(--co-brand); }
 
 /* --- Form-level error banner --- */
 .checkout-error {
@@ -653,13 +730,12 @@
 .checkout-error svg { flex: 0 0 auto; margin-top: 2px; }
 
 /* ============================================================
-   3 · FINE TEXT → CHECKBOX → PAY BUTTON
+   5 · FINE TEXT, CHECKBOX, PAY BUTTON
    ============================================================ */
 .checkout-finetext {
-  margin: 2px 0 0;
+  margin: 18px 0 0;
   text-align: center;
-  font-size: 12.8px;
-  font-style: italic;
+  font-size: 13px;
   line-height: 1.65;
   color: var(--co-ink-mute);
 }
@@ -672,6 +748,7 @@
 
 /* --- Mandatory consent checkbox --- */
 .consent-box {
+  margin-top: 22px;
   background: var(--co-paper);
   border: 1px solid var(--co-rule);
   border-radius: var(--co-radius);
@@ -729,6 +806,7 @@
   box-shadow: 0 10px 26px -10px rgba(220, 38, 38, 0.65);
   transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
 }
+.pay-strike { font-weight: 500; opacity: 0.8; }
 .pay-btn:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 14px 32px -10px rgba(220, 38, 38, 0.7);
@@ -748,84 +826,72 @@
 
 /* ============================================================
    STICKY MOBILE PAY BAR
-   Below 900px the inline button is replaced by a fixed bar, so
-   the CTA is always one thumb-reach away.
+   Phones and tablets only. Slides away while the in-card button
+   is on screen.
    ============================================================ */
 .pay-bar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 11px 14px calc(11px + env(safe-area-inset-bottom, 0px));
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  z-index: 50;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.96);
   border-top: 1px solid var(--co-rule);
   box-shadow: 0 -6px 24px -10px rgba(20, 20, 15, 0.22);
+  transition: transform 0.22s ease, visibility 0.22s;
 }
-.pay-bar-total {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.1;
-}
-.pbt-label {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--co-ink-mute);
-  white-space: nowrap;
-}
-.pbt-amt {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  font-family: "Poppins", sans-serif;
-  font-weight: 800;
-  font-size: 21px;
-  letter-spacing: -0.02em;
-  color: var(--co-brand);
-}
-.pbt-strike {
-  font-family: "DM Sans", sans-serif;
-  font-weight: 400;
-  font-size: 12.5px;
-  color: var(--co-ink-mute);
-  text-decoration: line-through;
-}
-
-.pay-btn-sticky {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 15px 16px;
-  font-size: 14.5px;
-  gap: 8px;
-  box-shadow: 0 6px 18px -8px rgba(220, 38, 38, 0.6);
-}
-.pay-btn-sticky .ar { width: 22px; height: 22px; }
-
-/* Desktop: inline button only, no sticky bar. */
+.pay-bar .pay-btn { padding: 14px 18px; }
+.pay-bar[data-hidden="true"] { transform: translateY(110%); visibility: hidden; }
 @media (min-width: 901px) {
   .pay-bar { display: none; }
 }
-/* Mobile: sticky bar only, no inline button. Pad the page so the last
-   card never hides behind the bar. */
-@media (max-width: 900px) {
-  .pay-btn-inline { display: none; }
-  .checkout-page { padding-bottom: 120px; }
+@media (max-width: 370px) {
+  .pay-btn,
+  .pay-bar .pay-btn { padding-left: 10px; padding-right: 10px; gap: 6px; font-size: 13.5px; }
 }
-@media (max-width: 380px) {
-  .pay-bar { gap: 10px; padding-left: 11px; padding-right: 11px; }
-  .pay-btn-sticky { font-size: 13px; padding: 14px 12px; }
-  .pbt-amt { font-size: 19px; }
-  .pbt-strike { display: none; }
+
+/* --- Back link + footer --- */
+.co-back { margin: 30px 0 0; text-align: center; font-size: 14px; }
+.co-back a { color: var(--co-ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.co-back a:hover { color: var(--co-brand); }
+
+.co-footer {
+  padding: 40px 20px 36px;
+  background: var(--co-ink);
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.co-footer p { margin: 0 auto; max-width: 720px; }
+.co-footer a { color: #ffffff; text-decoration: none; }
+.co-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.co-footer .cf-name { font-family: "Poppins", sans-serif; font-weight: 700; color: #ffffff; }
+.co-footer .cf-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 18px;
+  margin-top: 6px;
+}
+.co-footer .cf-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  max-width: 1080px;
+  margin: 24px auto 18px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-weight: 500;
+}
+.co-footer .cf-small { font-size: 12.5px; }
+.co-footer .cf-small + .cf-small { margin-top: 12px; }
+@media (max-width: 900px) {
+  /* Clear the sticky bar when it is showing at the foot of the page. */
+  .co-footer { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ============================================================
@@ -879,7 +945,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .redirect-spinner { animation-duration: 2.4s; }
-  .order-acc-body, .order-acc-chev, .pay-btn { transition: none; }
+  .inc-chev, .pay-bar, .pay-btn { transition: none; }
 }
 
 /* ============================================================

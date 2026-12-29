@@ -7,13 +7,13 @@ import WhatsAppCta from "./WhatsAppCta";
  * WhatsApp, which is where the show-up rate is actually won. Server component:
  * there is no state here, only a link, so it ships no JS.
  *
- * The sticky bar is deliberately NOT given the global `reveal` class — that one
+ * The hero and the sticky bar are deliberately NOT given the global `reveal` class — that one
  * starts at opacity 0 and waits for funnel.js to scroll it in, which would delay
- * the CTA. This renders visible on mount.
+ * the CTA. They render visible on mount.
  */
 export default function ConfirmationStep({
   sessionName = "1:1 Diagnostic Call",
-  avatarSrc = "/assets/insta-profile.jpg",
+  avatarSrc = "/assets/mawra-avatar.webp",
   avatarAlt = "Mawra Ishaque",
   ctaLabel = "Click Here",
 }: {
@@ -28,22 +28,19 @@ export default function ConfirmationStep({
   return (
     <>
       <section className="cstep" aria-labelledby="cstep-title">
-        <div className="cstep-inner reveal">
+        <div className="cstep-inner">
           <h1 className="cstep-title" id="cstep-title">
             <span className="cstep-alert">WAIT!</span> Your {sessionName} Has Not
             Been Confirmed Yet&hellip;
           </h1>
 
-          <div className="cstep-avatar-ring">
-            <img
-              className="cstep-avatar"
-              src={avatarSrc}
-              alt={avatarAlt}
-              width={112}
-              height={112}
-              loading="eager"
-            />
-          </div>
+          <img
+            className="cstep-avatar"
+            src={avatarSrc}
+            alt={avatarAlt}
+            width={480}
+            height={480}
+          />
 
           <p className="cstep-body">
             You&apos;ve just <strong>completed the first step</strong>.

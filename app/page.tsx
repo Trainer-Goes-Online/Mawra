@@ -7,6 +7,8 @@ import MarqueeSlider from "./_components/MarqueeSlider";
 import StoryVideos, { type StoryVideo } from "./_components/StoryVideos";
 import HeroVsl from "./_components/HeroVsl";
 import UrgencyTimer from "./_components/UrgencyTimer";
+import CtaBlock from "./_components/CtaBlock";
+import { getPriceLabel, getMrpLabel, getSavingsLabel } from "./_lib/price";
 
 const CTA_LABEL = "Click Here To Book Your Identity Transformation Call";
 
@@ -156,14 +158,15 @@ function Icon({ name }: { name: IconName }) {
 export default function Page() {
   return (
     <>
-      <main id="top">
+      <link rel="stylesheet" href="/landing.css?v=2" />
+      <main id="top" className="lp">
         {/* ============ TOP STRIP (moving marquee) ============ */}
         <div className="urgency-strip">
           <div className="urgency-marquee">
             <div className="urgency-track" aria-hidden="true">
               {Array.from({ length: 2 }).map((_, dup) => (
                 <div className="um-group" key={dup} style={{ display: "inline-flex" }}>
-                  <span className="um-item"><span className="um-dot" /><b>LIVE</b> · Limited free assessment calls this week</span>
+                  <span className="um-item"><span className="um-dot" /><b>LIVE</b> · Limited assessment calls this week</span>
                   <span className="um-sep">✦</span>
                   <span className="um-item">Only a few spots left this week</span>
                   <span className="um-sep">✦</span>
@@ -182,13 +185,18 @@ export default function Page() {
           <div className="wrap">
             <div className="hero-funnel-inner">
               <span className="eyebrow-pill">
-                <span className="dot"></span>For Women With Significant Weight To Lose · Battling PCOS, Thyroid Or Insulin Resistance · Feeling Stuck In A Cycle Of Emotional Eating, Failed Diets and Lost Confidence
+                <span className="dot"></span>For Women With Significant Weight To Lose
               </span>
 
               <h1 className="hero-h1">
                 Lose 20, 30, 40, Even <span className="accent-italic">60+ Kilos,</span> Keep It Off For Life<br className="br-d" />
                 {" "}And Love The Woman In The Mirror Again
               </h1>
+
+              <p className="hero-lede">
+                Even if you&apos;re battling <strong>PCOS, thyroid or insulin resistance</strong>, or
+                feel stuck in a cycle of <strong>emotional eating and failed diets</strong>.
+              </p>
 
               {/* Hero VSL — click anywhere on the card to play with sound */}
               <HeroVsl />
@@ -197,20 +205,22 @@ export default function Page() {
               <div className="hero-creds">
                 <h2 className="hero-name">Coach Mawra</h2>
                 <p className="hero-role">Women&apos;s Fat Loss and Identity Transformation Specialist</p>
-                <div className="hero-cred-pills">
-                  <span className="hero-cred-pill"><span className="cpd" aria-hidden="true"></span>TEDx Speaker</span>
-                  <span className="hero-cred-pill"><span className="cpd" aria-hidden="true"></span>500+ Transformations</span>
-                  <span className="hero-cred-pill"><span className="cpd" aria-hidden="true"></span>60+ Kilos Lost and Maintained</span>
-                </div>
               </div>
 
               <div className="hero-cta-block">
-                <a className="cta-big" href="/checkout">
-                  {CTA_LABEL}
-                  <span className="arrow">→</span>
-                </a>
-                <UrgencyTimer />
+                <CtaBlock label={CTA_LABEL} trust={false} />
               </div>
+
+              {/* Proof strip */}
+              <ul className="lp-stats">
+                <li><span className="lp-stat-num">500+</span><span className="lp-stat-lbl">Women transformed</span></li>
+                <li><span className="lp-stat-num">60+ kg</span><span className="lp-stat-lbl">Lost and kept off</span></li>
+                <li><span className="lp-stat-num">TEDx</span><span className="lp-stat-lbl">Speaker</span></li>
+                <li>
+                  <span className="lp-stat-num">{getSavingsLabel() && <s>{getMrpLabel()}</s>}{getPriceLabel()}</span>
+                  <span className="lp-stat-lbl">To book your call</span>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
@@ -219,7 +229,6 @@ export default function Page() {
         <section className="sec-band-paper sec-dark" id="story" data-screen-label="02 Story">
           <div className="wrap">
             <div className="sec-head reveal">
-              <span className="sec-label">Story Section</span>
               <h2 className="sec-h2">Before Mawra Helped <span className="accent">500+ Women</span><br />Change Their Lives,</h2>
               <p className="sec-lede" style={{ fontFamily: "'DM Sans', sans-serif", fontStyle: "italic" }}>She Had To Change Her Own.</p>
             </div>
@@ -279,7 +288,6 @@ export default function Page() {
         <section className="sec-band-night" data-screen-label="03 Results">
           <div className="wrap">
             <div className="sec-head reveal">
-              <span className="sec-label">Client Results Section</span>
               <h2 className="sec-h2">Women Who Lost The Weight They Thought<br />They&apos;d Carry <span className="accent">Forever.</span></h2>
             </div>
 
@@ -308,8 +316,7 @@ export default function Page() {
             </div>
 
             <div className="faq-closing reveal" style={{ marginTop: 48 }}>
-              <a className="cta-big" href="/checkout">{CTA_LABEL}<span className="arrow">→</span></a>
-              <UrgencyTimer />
+              <CtaBlock label={CTA_LABEL} />
             </div>
           </div>
         </section>
@@ -318,7 +325,6 @@ export default function Page() {
         <section className="sec-band-paper-2 sec-dark" data-screen-label="04 Qualify">
           <div className="wrap narrow">
             <div className="sec-head reveal">
-              <span className="sec-label">Qualification Section</span>
               <h2 className="sec-h2">Does This Sound Like <span className="accent">You?</span></h2>
             </div>
 
@@ -337,8 +343,7 @@ export default function Page() {
               <div className="faq-closing-plaque">
                 <p className="faq-closing-lead">Then you&apos;re exactly the kind of woman<br /> Mawra works with.</p>
               </div>
-              <a className="cta-big" href="/checkout">{CTA_LABEL}<span className="arrow">→</span></a>
-              <UrgencyTimer />
+              <CtaBlock label={CTA_LABEL} />
             </div>
           </div>
         </section>
@@ -347,7 +352,6 @@ export default function Page() {
         <section className="sec-band-night" data-screen-label="05 Approach">
           <div className="wrap narrow">
             <div className="sec-head reveal">
-              <span className="sec-label">Program Framework / Approach Section</span>
               <h2 className="sec-h2">What Makes Mawra&apos;s Approach <span className="accent">Different?</span></h2>
             </div>
 
@@ -369,8 +373,7 @@ export default function Page() {
         <section className="sec-band-paper sec-dark" data-screen-label="06 The Call">
           <div className="wrap narrow">
             <div className="sec-head reveal">
-              <span className="sec-label">Details About The Call Section</span>
-              <h2 className="sec-h2">Book Your FREE <span className="accent">Identity Transformation Call</span></h2>
+              <h2 className="sec-h2">Book Your <span className="accent">Identity Transformation Call</span></h2>
               <p className="sec-lede" style={{ fontFamily: "'DM Sans', sans-serif", fontStyle: "italic" }}>Here&apos;s what you&apos;ll walk away with.</p>
             </div>
 
@@ -395,8 +398,7 @@ export default function Page() {
             </div>
 
             <div className="faq-closing reveal">
-              <a className="cta-big" href="/checkout">{CTA_LABEL}<span className="arrow">→</span></a>
-              <UrgencyTimer />
+              <CtaBlock label={CTA_LABEL} />
             </div>
           </div>
         </section>
@@ -417,7 +419,7 @@ export default function Page() {
         <a className="sticky-cta" id="stickyCta" href="/checkout">
           {/* Desktop: timer left, CTA right. Mobile: CTA only. */}
           <UrgencyTimer className="ut-sticky" />
-          <span className="sticky-arrow">{CTA_LABEL} <span className="ar">→</span></span>
+          <span className="sticky-arrow"><span>{CTA_LABEL}</span> <span className="ar">→</span></span>
         </a>
       </main>
 

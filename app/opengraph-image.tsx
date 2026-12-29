@@ -12,6 +12,6 @@ export default function Image() {
     title: "Lose 20, 30, 40, Even 60+ Kilos — Keep It Off For Life",
     accent: "60+ Kilos",
     subtitle:
-      "TEDx Speaker · 500+ Transformations · Book your FREE assessment call",
+      "TEDx Speaker · 500+ Transformations · Book your assessment call",
   });
 }

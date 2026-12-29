@@ -1,0 +1,138 @@
+/* ============================================================
+   LANDING PAGE REFINEMENTS
+   Loaded by app/page.tsx only, and scoped to .lp, so the shared funnel.css
+   (thank-you, legal, disqualified pages) is unaffected. The !important flags
+   are needed to beat funnel.css's own.
+   ============================================================ */
+
+/* --- Hero --- */
+.lp .hero-lede {
+  margin: 0;
+  max-width: 640px;
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(15.5px, 1.5vw, 18px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+.lp .hero-lede strong { color: var(--ink); font-weight: 700; }
+
+.lp-stats {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  width: 100%;
+  max-width: 820px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.lp-stats li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+.lp-stat-num {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.lp-stat-num s { margin-right: 6px; font-size: 16px; font-weight: 500; color: var(--ink-soft); }
+.lp-stat-lbl { font-size: 13.5px; line-height: 1.35; color: var(--ink-soft); }
+
+/* --- CTA trust line --- */
+.lp-trust {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+}
+.lp .lp-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-soft) !important;
+}
+.lp-trust svg { flex: 0 0 auto; color: var(--brand); }
+.lp .sec-dark .lp-trust li { color: #CBD5E1 !important; }
+.lp .sec-dark .lp-trust svg { color: #F87171; }
+
+/* --- "Does this sound like you?": one card per point --- */
+.lp .agenda-box {
+  display: grid;
+  gap: 12px;
+  margin-top: 0;
+  overflow: visible;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.lp .agenda-box::before, .lp .agenda-row::after { display: none; }
+.lp .agenda-row {
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 18px 22px !important;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+}
+.lp .agenda-row:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.lp .agenda-ico { width: 32px; height: 32px; border-radius: 50%; }
+.lp .agenda-ico svg { width: 17px; height: 17px; }
+.lp .agenda-body { padding-top: 3px; font-size: 16px; line-height: 1.6; }
+.lp .faq-closing-plaque { border-radius: 14px; }
+
+/* --- Approach: every point readable, not only the active one --- */
+.lp .tl-content { opacity: 1; }
+.lp .tl-body { font-size: 16px; }
+
+/* --- Phones --- */
+@media (max-width: 720px) {
+  .lp .hero-funnel-inner { padding-top: 14px; }
+  .lp .eyebrow-pill { font-size: 10.5px; letter-spacing: 0.06em; padding: 7px 14px; }
+  .lp .hero-h1 { font-size: clamp(21px, 6.5vw, 30px) !important; line-height: 1.16 !important; }
+  .lp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .lp-stats li { padding: 13px 8px; }
+  .lp-stat-num { font-size: 23px; }
+  .lp .agenda-row { padding: 16px !important; gap: 13px; }
+
+  /* The label is too long for one line on a phone. Two readable lines beat one
+     tiny one that pushes the arrow off the edge. */
+  .lp .cta-big,
+  .lp .sticky-cta .sticky-arrow {
+    white-space: normal !important;
+    text-align: center;
+    text-wrap: balance;
+    justify-content: center;
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+    gap: 12px !important;
+  }
+  .lp .cta-big { width: 100%; max-width: 360px !important; padding: 13px 18px !important; }
+  .lp .sticky-cta { padding: 9px 14px calc(9px + env(safe-area-inset-bottom, 0px)); }
+  .lp .sticky-cta .sticky-arrow {
+    width: 100%;
+    max-width: 420px;
+    flex-shrink: 1;
+    padding: 9px 16px;
+    font-size: 15px !important;
+  }
+  .lp .sticky-cta .sticky-arrow .ar { flex-shrink: 0; }
+}
